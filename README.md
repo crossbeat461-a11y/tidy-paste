@@ -21,8 +21,8 @@ Clean text you copy from Word, a web selection, or a PDF viewer, and paste it as
 
 ### Features
 
-- **Word:** fix broken bold, letter-spacing, and extra blank lines
-- **Web selection:** keep headings, lists, and links; drop tracking URLs; do not insert images; do not clip a whole page
+- **Word:** fix broken bold, letter-spacing, and extra blank lines. Keep marker colors as six-color Markdown highlights
+- **Web selection:** keep headings, lists, links, and marker colors; drop tracking URLs; do not insert images; do not clip a whole page
 - **PDF copy:** join hard line wraps into paragraphs (no OCR — scanned pages will not work)
 - Commands: **Tidy the note** and **Tidy the selection**
 - Regular paste keeps links. Paste as plain text keeps characters only
@@ -44,7 +44,7 @@ Clean text you copy from Word, a web selection, or a PDF viewer, and paste it as
 
 ### Changelog
 
-See [CHANGELOG.md](./CHANGELOG.md). Latest: **1.0.0**.
+See [CHANGELOG.md](./CHANGELOG.md). Latest: **1.1.0**.
 
 ### Author
 
@@ -73,8 +73,8 @@ Word・ウェブの選択・PDF ビューアからコピーした文を、読め
 
 ### 機能
 
-- **Word:** 太字の途切れ、字間、余分な空行を直す
-- **ウェブの選択:** 見出し・リスト・リンクを残す。追跡 URL と画像は入れない。ページ全体は取らない
+- **Word:** 太字の途切れ、字間、余分な空行を直す。マーカーの色は6色の Markdown ハイライトとして残す
+- **ウェブの選択:** 見出し・リスト・リンクとマーカーの色を残す。追跡 URL と画像は入れない。ページ全体は取らない
 - **PDF のコピー:** 行ごとの改行を段落に戻す（OCR なし。スキャン画像は対象外）
 - コマンド: **ノートを整形** / **選択範囲を整形**
 - 普通の貼り付けはリンク付き。プレーンテキストは文字だけ
@@ -96,7 +96,7 @@ Word・ウェブの選択・PDF ビューアからコピーした文を、読め
 
 ### 更新履歴
 
-[CHANGELOG.md](./CHANGELOG.md) を参照。最新は **1.0.0**。
+[CHANGELOG.md](./CHANGELOG.md) を参照。最新は **1.1.0**。
 
 ### 作者
 
@@ -127,8 +127,8 @@ Bereinigt Text aus Word, einer Web-Auswahl oder einem PDF-Viewer und fügt ihn a
 
 ### Funktionen
 
-- **Word:** kaputte Fettung, Zeichenabstand, leere Zeilen
-- **Web-Auswahl:** Überschriften, Listen, Links; keine Tracking-URLs, keine Bilder, keine ganze Seite
+- **Word:** kaputte Fettung, Zeichenabstand, leere Zeilen. Markerfarben bleiben als Markdown-Hervorhebungen (sechs Farben)
+- **Web-Auswahl:** Überschriften, Listen, Links und Markerfarben; keine Tracking-URLs, keine Bilder, keine ganze Seite
 - **PDF-Kopie:** harte Umbrüche zu Absätzen (kein OCR)
 - Befehle: **Notiz bereinigen** / **Auswahl bereinigen**
 - Die Oberfläche folgt der App-Sprache (Japanisch, Englisch, Deutsch)
@@ -136,7 +136,7 @@ Bereinigt Text aus Word, einer Web-Auswahl oder einem PDF-Viewer und fügt ihn a
 
 ### Versionshinweise
 
-Siehe [CHANGELOG.md](./CHANGELOG.md). Aktuell: **1.0.0**.
+Siehe [CHANGELOG.md](./CHANGELOG.md). Aktuell: **1.1.0**.
 
 ### Support
 
