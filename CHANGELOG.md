@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0
+
+- Keep marker colors from Word and web selections as Markdown highlights (six colors)
+- Plain Word paste without markers is unchanged
+
+### 日本語
+
+- Word とウェブの選択にあるマーカーの色を、6色の Markdown ハイライトとして残す
+- マーカーのない Word の貼り付けは、これまでどおり
+
+### Deutsch
+
+- Markerfarben aus Word und Web-Auswahl bleiben als Markdown-Hervorhebungen (sechs Farben)
+- Word-Einfügen ohne Marker bleibt unverändert
+
 ## 1.0.0
 
 - Clean Word paste: broken bold, letter-spacing, extra blank lines

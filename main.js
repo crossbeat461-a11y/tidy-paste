@@ -1,3 +1,4 @@
+/* TidyPaste 1.1.0 */
 'use strict';
 
 var obsidian = require('obsidian');
@@ -33,6 +34,285 @@ function t(ja, en, de) {
 
 var BMC_URL = 'https://buymeacoffee.com/k_tech_studio';
 
+var HIGHLIGHT_EMOJI = {
+  red: '🔴',
+  orange: '🟠',
+  yellow: '🟡',
+  green: '🟢',
+  blue: '🔵',
+  purple: '🟣',
+};
+
+var NAMED_CSS_COLOR = {
+  yellow: 'yellow',
+  gold: 'yellow',
+  khaki: 'yellow',
+  lemonchiffon: 'yellow',
+  palegoldenrod: 'yellow',
+  lightyellow: 'yellow',
+  red: 'red',
+  crimson: 'red',
+  tomato: 'red',
+  salmon: 'red',
+  pink: 'red',
+  hotpink: 'red',
+  lightpink: 'red',
+  darkred: 'red',
+  orange: 'orange',
+  darkorange: 'orange',
+  coral: 'orange',
+  green: 'green',
+  lime: 'green',
+  limegreen: 'green',
+  palegreen: 'green',
+  lightgreen: 'green',
+  lawngreen: 'green',
+  seagreen: 'green',
+  darkgreen: 'green',
+  blue: 'blue',
+  cyan: 'blue',
+  aqua: 'blue',
+  dodgerblue: 'blue',
+  skyblue: 'blue',
+  lightblue: 'blue',
+  lightskyblue: 'blue',
+  teal: 'blue',
+  navy: 'blue',
+  darkblue: 'blue',
+  darkcyan: 'blue',
+  purple: 'purple',
+  violet: 'purple',
+  magenta: 'purple',
+  fuchsia: 'purple',
+  orchid: 'purple',
+  plum: 'purple',
+  darkmagenta: 'purple',
+  darkyellow: 'yellow',
+  darkviolet: 'purple',
+  mediumpurple: 'purple',
+};
+
+function cssProp(style, name) {
+  var re = new RegExp('(?:^|;)\\s*' + name.replace(/-/g, '\\-') + '\\s*:\\s*([^;]+)', 'i');
+  var m = String(style || '').match(re);
+  return m ? m[1].trim() : '';
+}
+
+function firstColorToken(value) {
+  var v = String(value || '')
+    .replace(/url\([^)]*\)/gi, ' ')
+    .trim();
+  if (!v || /^(none|transparent|inherit|initial|currentcolor|windowtext|canvas)\b/i.test(v)) {
+    return '';
+  }
+  var m = v.match(/#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\)|[a-zA-Z]+/);
+  return m ? m[0] : '';
+}
+
+function parseRgbFromCssColor(color) {
+  var c = String(color || '').trim().toLowerCase();
+  if (!c) {
+    return null;
+  }
+  var bucket = NAMED_CSS_COLOR[c];
+  var namedRgb = {
+    yellow: [255, 255, 0],
+    red: [255, 0, 0],
+    orange: [255, 165, 0],
+    green: [0, 128, 0],
+    blue: [0, 0, 255],
+    purple: [128, 0, 128],
+  };
+  if (bucket && namedRgb[bucket]) {
+    return namedRgb[bucket];
+  }
+  if (/^[a-z]+$/.test(c) && !namedRgb[c] && !/^(rgb|hsl)/.test(c)) {
+    return null;
+  }
+  var hex = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if (hex) {
+    var h = hex[1];
+    if (h.length === 3) {
+      return [parseInt(h.charAt(0) + h.charAt(0), 16), parseInt(h.charAt(1) + h.charAt(1), 16), parseInt(h.charAt(2) + h.charAt(2), 16)];
+    }
+    if (h.length === 8) {
+      var alphaHex = parseInt(h.slice(6, 8), 16) / 255;
+      if (alphaHex < 0.12) {
+        return null;
+      }
+      h = h.slice(0, 6);
+    }
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  var rgb = c.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
+  if (rgb) {
+    var aMatch = c.match(/rgba\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)/);
+    if (aMatch && Number(aMatch[1]) < 0.12) {
+      return null;
+    }
+    return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  }
+  return null;
+}
+
+function hueFromRgb(r, g, b) {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  var max = Math.max(r, g, b);
+  var min = Math.min(r, g, b);
+  var d = max - min;
+  if (d < 0.0001) {
+    return 0;
+  }
+  var h = 0;
+  if (max === r) {
+    h = ((g - b) / d) % 6;
+  } else if (max === g) {
+    h = (b - r) / d + 2;
+  } else {
+    h = (r - g) / d + 4;
+  }
+  h *= 60;
+  if (h < 0) {
+    h += 360;
+  }
+  return h;
+}
+
+function highlightBucketFromRgb(r, g, b) {
+  var max = Math.max(r, g, b);
+  var min = Math.min(r, g, b);
+  if (max - min < 12) {
+    return '';
+  }
+  var h = hueFromRgb(r, g, b);
+  if (h < 18 || h >= 345) {
+    return 'red';
+  }
+  if (h < 45) {
+    return 'orange';
+  }
+  if (h < 70) {
+    return 'yellow';
+  }
+  if (h < 165) {
+    return 'green';
+  }
+  if (h < 255) {
+    return 'blue';
+  }
+  return 'purple';
+}
+
+function highlightEmojiFromCssColor(color) {
+  var bucket = NAMED_CSS_COLOR[String(color || '').trim().toLowerCase()];
+  if (bucket) {
+    return HIGHLIGHT_EMOJI[bucket];
+  }
+  var rgb = parseRgbFromCssColor(color);
+  if (!rgb) {
+    return '';
+  }
+  var name = highlightBucketFromRgb(rgb[0], rgb[1], rgb[2]);
+  return name ? HIGHLIGHT_EMOJI[name] : '';
+}
+
+function highlightEmojiFromStyle(style, bgcolor) {
+  var mso = firstColorToken(cssProp(style, 'mso-highlight'));
+  if (mso && !/^none$/i.test(mso)) {
+    var fromMso = highlightEmojiFromCssColor(mso);
+    if (fromMso) {
+      return fromMso;
+    }
+  }
+  var bgc = firstColorToken(cssProp(style, 'background-color'));
+  var fromBgc = highlightEmojiFromCssColor(bgc);
+  if (fromBgc) {
+    return fromBgc;
+  }
+  var bg = firstColorToken(cssProp(style, 'background'));
+  var fromBg = highlightEmojiFromCssColor(bg);
+  if (fromBg) {
+    return fromBg;
+  }
+  return highlightEmojiFromCssColor(bgcolor);
+}
+
+function highlightEmojiFromAttrs(tag, attrs) {
+  var a = String(attrs || '');
+  var style = '';
+  var sm = a.match(/style\s*=\s*["']([^"']*)["']/i);
+  if (sm) {
+    style = sm[1];
+  }
+  var bgcolor = '';
+  var bm = a.match(/bgcolor\s*=\s*["']([^"']*)["']/i);
+  if (bm) {
+    bgcolor = bm[1];
+  }
+  var emoji = highlightEmojiFromStyle(style, bgcolor);
+  if (emoji) {
+    return emoji;
+  }
+  if (String(tag).toLowerCase() === 'mark') {
+    return HIGHLIGHT_EMOJI.yellow;
+  }
+  return '';
+}
+
+function wrapHighlightMarkdown(text, emoji) {
+  var t = String(text == null ? '' : text).replace(/^[ \t]+|[ \t]+$/g, '');
+  if (!t) {
+    return '';
+  }
+  if (/^==/.test(t) && /==$/.test(t)) {
+    return t;
+  }
+  if (emoji) {
+    return '==' + emoji + ' ' + t + '==';
+  }
+  return '==' + t + '==';
+}
+
+function htmlHasMarkerHighlight(html) {
+  var s = String(html || '');
+  if (!s) {
+    return false;
+  }
+  if (/<mark[\s>]/i.test(s)) {
+    return true;
+  }
+  if (/mso-highlight\s*:\s*(?!none\b)[^;]+/i.test(s)) {
+    return true;
+  }
+  var re = /background(?:-color)?\s*:\s*([^;]+)/gi;
+  var m;
+  while ((m = re.exec(s))) {
+    var token = firstColorToken(m[1]);
+    if (highlightEmojiFromCssColor(token)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function convertHtmlHighlightTags(s) {
+  var prev;
+  var re = /<(mark|span|font)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+  do {
+    prev = s;
+    s = s.replace(re, function (_m, tag, attrs, inner) {
+      var emoji = highlightEmojiFromAttrs(tag, attrs);
+      if (!emoji) {
+        return inner;
+      }
+      return wrapHighlightMarkdown(String(inner).replace(/<[^>]+>/g, ''), emoji);
+    });
+  } while (s !== prev);
+  return s;
+}
+
 function joinSpacedSingles(s) {
   var prev;
   var re = /(^|[^0-9A-Za-z\u3040-\u30ff\u4e00-\u9fff])([0-9A-Za-z\u3040-\u30ff\u4e00-\u9fff])[ \t]+([0-9A-Za-z\u3040-\u30ff\u4e00-\u9fff])(?=$|[^0-9A-Za-z\u3040-\u30ff\u4e00-\u9fff])/g;
@@ -64,7 +344,7 @@ function tidyWordMarkdown(raw) {
   var i;
   for (i = 0; i < lines.length; i++) {
     var line = lines[i].replace(/^[ \t]+|[ \t]+$/g, '');
-    if (line.indexOf('**') !== -1 && line.indexOf('`') === -1) {
+    if (line.indexOf('**') !== -1 && line.indexOf('`') === -1 && line.indexOf('==') === -1) {
       line = line.replace(/\*\*/g, '');
     }
     line = line.replace(/[ \t]{2,}/g, ' ');
@@ -140,6 +420,7 @@ function tidyWebMarkdown(raw) {
   s = s.replace(/^\uFEFF/, '');
   s = s.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   s = s.replace(/\u00a0/g, ' ');
+  s = convertHtmlHighlightTags(s);
   s = s.replace(/<\/?(span|div|font|meta)[^>]*>/gi, '');
   s = s.replace(/<br\s*\/?>/gi, '\n');
   s = s.replace(/<a\s+[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, function (_m, href, text) {
@@ -152,6 +433,7 @@ function tidyWebMarkdown(raw) {
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_m, text, href) {
     return '[' + text + '](' + cleanTrackingUrl(href) + ')';
   });
+  s = s.replace(/<[^>]+>/g, '');
   var lines = s.split('\n');
   var i;
   for (i = 0; i < lines.length; i++) {
@@ -226,6 +508,24 @@ function walkHtml(node) {
   if (tag === 'blockquote') {
     return '\n\n> ' + inner.trim().replace(/\n/g, '\n> ') + '\n\n';
   }
+  if (tag === 'mark' || tag === 'span' || tag === 'font') {
+    var style = '';
+    var bgcolor = '';
+    try {
+      style = node.getAttribute('style') || '';
+      bgcolor = node.getAttribute('bgcolor') || '';
+    } catch (e) {
+      style = '';
+      bgcolor = '';
+    }
+    var hlEmoji = highlightEmojiFromStyle(style, bgcolor);
+    if (tag === 'mark' && !hlEmoji) {
+      hlEmoji = HIGHLIGHT_EMOJI.yellow;
+    }
+    if (hlEmoji) {
+      return wrapHighlightMarkdown(inner, hlEmoji);
+    }
+  }
   if (tag === 'strong' || tag === 'b') {
     var bold = inner.trim();
     return bold ? '**' + bold + '**' : '';
@@ -265,7 +565,7 @@ function htmlToMarkdown(html) {
     return '';
   }
   if (typeof DOMParser === 'undefined') {
-    return tidyWebMarkdown(raw.replace(/<[^>]+>/g, ' '));
+    return tidyWebMarkdown(raw);
   }
   var frag = raw;
   var start = raw.indexOf('<!--StartFragment-->');
@@ -428,7 +728,11 @@ class TidyPastePlugin extends obsidian.Plugin {
           var text = evt.clipboardData.getData('text/plain') || '';
           var cleaned = '';
           if (isWordHtml(html) || looksLikeWordPaste(text)) {
-            cleaned = tidyWordMarkdown(text);
+            if (html && htmlHasMarkerHighlight(html)) {
+              cleaned = tidyWordMarkdown(htmlToMarkdown(html) || text);
+            } else {
+              cleaned = tidyWordMarkdown(text);
+            }
           } else if (isWebHtml(html) && !htmlLooksLikePdfDump(html)) {
             cleaned = htmlToMarkdown(html);
           } else if (looksLikePdfPaste(text) || htmlLooksLikePdfDump(html)) {
@@ -475,5 +779,15 @@ class TidyPasteSettingTab extends obsidian.PluginSettingTab {
       });
   }
 }
+
+TidyPastePlugin._tidy = {
+  highlightEmojiFromCssColor: highlightEmojiFromCssColor,
+  wrapHighlightMarkdown: wrapHighlightMarkdown,
+  htmlHasMarkerHighlight: htmlHasMarkerHighlight,
+  convertHtmlHighlightTags: convertHtmlHighlightTags,
+  tidyWebMarkdown: tidyWebMarkdown,
+  tidyWordMarkdown: tidyWordMarkdown,
+  htmlToMarkdown: htmlToMarkdown,
+};
 
 module.exports = TidyPastePlugin;
