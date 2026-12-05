@@ -44,11 +44,11 @@ Clean text you copy from Word, a web selection, or a PDF viewer, and paste it as
 
 ### Changelog
 
-See [CHANGELOG.md](./CHANGELOG.md). Latest: **1.1.0**.
+See [CHANGELOG.md](./CHANGELOG.md). Latest: **1.1.1**.
 
 ### Author
 
-K-Tech Studio
+K-Tech Lab
 
 ### Support
 
@@ -96,11 +96,11 @@ Word・ウェブの選択・PDF ビューアからコピーした文を、読め
 
 ### 更新履歴
 
-[CHANGELOG.md](./CHANGELOG.md) を参照。最新は **1.1.0**。
+[CHANGELOG.md](./CHANGELOG.md) を参照。最新は **1.1.1**。
 
 ### 作者
 
-K-Tech Studio
+K-Tech Lab
 
 ### サポート
 
@@ -136,7 +136,7 @@ Bereinigt Text aus Word, einer Web-Auswahl oder einem PDF-Viewer und fügt ihn a
 
 ### Versionshinweise
 
-Siehe [CHANGELOG.md](./CHANGELOG.md). Aktuell: **1.1.0**.
+Siehe [CHANGELOG.md](./CHANGELOG.md). Aktuell: **1.1.1**.
 
 ### Support
 
