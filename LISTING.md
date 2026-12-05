@@ -6,7 +6,7 @@ Paste these values in the developer dashboard.
 
 - **`manifest.json` → `description` must NOT contain the word `Obsidian`.**
 - **`authorUrl`** must be a GitHub **profile** URL, not the plugin repository.
-- **GitHub Release title** must include the version (e.g. `TidyPaste 1.1.0`). CI sets this on tag push.
+- **GitHub Release title** must include the version (e.g. `TidyPaste 1.1.1`). CI sets this on tag push.
 - **Release assets** (`main.js`, `manifest.json`, `styles.css`) are published via GitHub Actions with **artifact attestations**.
 
 ## Short description
