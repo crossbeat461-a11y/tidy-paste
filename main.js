@@ -32,7 +32,7 @@ function t(ja, en, de) {
   return en;
 }
 
-var BMC_URL = 'https://buymeacoffee.com/k_tech_studio';
+var BMC_URL = 'https://buymeacoffee.com/k_tech_lab';
 
 var HIGHLIGHT_EMOJI = {
   red: '🔴',
