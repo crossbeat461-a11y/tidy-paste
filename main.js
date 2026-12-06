@@ -1,4 +1,4 @@
-/* TidyPaste 1.1.1 */
+/* TidyPaste 1.1.2 */
 'use strict';
 
 var obsidian = require('obsidian');

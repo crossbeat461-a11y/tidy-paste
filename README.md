@@ -44,7 +44,7 @@ Clean text you copy from Word, a web selection, or a PDF viewer, and paste it as
 
 ### Changelog
 
-See [CHANGELOG.md](./CHANGELOG.md). Latest: **1.1.1**.
+See [CHANGELOG.md](./CHANGELOG.md). Latest: **1.1.2**.
 
 ### Author
 
@@ -96,7 +96,7 @@ Word・ウェブの選択・PDF ビューアからコピーした文を、読め
 
 ### 更新履歴
 
-[CHANGELOG.md](./CHANGELOG.md) を参照。最新は **1.1.1**。
+[CHANGELOG.md](./CHANGELOG.md) を参照。最新は **1.1.2**。
 
 ### 作者
 
@@ -136,7 +136,7 @@ Bereinigt Text aus Word, einer Web-Auswahl oder einem PDF-Viewer und fügt ihn a
 
 ### Versionshinweise
 
-Siehe [CHANGELOG.md](./CHANGELOG.md). Aktuell: **1.1.1**.
+Siehe [CHANGELOG.md](./CHANGELOG.md). Aktuell: **1.1.2**.
 
 ### Support
 
